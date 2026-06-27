@@ -219,35 +219,6 @@ if (MSVC)
     )
   endforeach(target)
 
-  if (DRJIT_ENABLE_AMD)
-    set(DRJIT_AMD_RUNTIME_DLLS "")
-
-    if (DRJIT_HIPRT_ROOT)
-      file(GLOB DRJIT_HIPRT_DLLS
-        "${DRJIT_HIPRT_ROOT}/dist/bin/Release/hiprt*64.dll")
-      list(APPEND DRJIT_AMD_RUNTIME_DLLS ${DRJIT_HIPRT_DLLS})
-    endif()
-
-    if (DEFINED ENV{ROCM_HOME})
-      file(TO_CMAKE_PATH "$ENV{ROCM_HOME}" DRJIT_ROCM_HOME)
-      file(GLOB DRJIT_HIP_DLLS
-        "${DRJIT_ROCM_HOME}/bin/amdhip64*.dll"
-        "${DRJIT_ROCM_HOME}/bin/amd_comgr*.dll"
-        "${DRJIT_ROCM_HOME}/bin/rocm_kpack*.dll"
-        "${DRJIT_ROCM_HOME}/bin/hiprtc*.dll")
-      list(APPEND DRJIT_AMD_RUNTIME_DLLS ${DRJIT_HIP_DLLS})
-    endif()
-
-    foreach(dll ${DRJIT_AMD_RUNTIME_DLLS})
-      get_filename_component(DLL_NAME "${dll}" NAME)
-      add_custom_command(
-        TARGET copy-targets-drjit POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-          "${dll}" "${DRJIT_PYTHON_DST_DIR}/${DLL_NAME}"
-      )
-    endforeach()
-  endif()
-
   list(APPEND DRJIT_STUB_DEPENDS copy-targets-drjit)
 endif()
 
